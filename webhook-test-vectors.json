@@ -1,0 +1,126 @@
+{
+  "description": "ScrubiMail webhook signature test vectors. Header ScrubiMail-Signature: t=<unix>,v1=<hex HMAC-SHA256(key=secret utf-8, msg=f'{t}.{raw_body}')>. 'now' is the receiver clock (unix seconds); tolerance is 300 s. 'body' is the exact raw request body (utf-8).",
+  "secret": "whsec_Kq3xT9vLm2PzR7wYb1NdJc5HfA8sUe4G",
+  "tolerance": 300,
+  "cases": [
+    {
+      "name": "valid",
+      "body": "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"type\":\"email.delivered\",\"created_at\":\"2026-01-01T00:00:00Z\",\"data\":{\"message_id\":\"3f0c2f1e-5d1e-4c53-9b0a-1c7a2f6b9d11\",\"to\":\"ada@example.com\",\"from\":\"hello@acme.test\",\"subject\":\"Welcome\",\"campaign_id\":null,\"status\":\"delivered\",\"tags\":{}}}",
+      "header": "t=1767225600,v1=fd699df2789a6c66bf48dd0376086064202be2116fe91873de14bfdc10cba232",
+      "now": 1767225610,
+      "valid": true
+    },
+    {
+      "name": "valid_non_ascii_pretty_body",
+      "body": "{\n  \"id\": \"evt_fedcba9876543210fedcba9876543210\",\n  \"type\": \"email.bounced\",\n  \"created_at\": \"2026-01-01T00:00:00Z\",\n  \"data\": {\"to\": \"zoë@example.com\", \"bounce\": {\"type\": \"hard\", \"reason\": \"550 5.1.1 user unknown\"}}\n}",
+      "header": "t=1767225600,v1=95c721ec56742fd5d8f425bc12dd6f7d9740bab9414c8f74553ea4c61ebffdb1",
+      "now": 1767225610,
+      "valid": true
+    },
+    {
+      "name": "valid_rotation_two_v1_first_stale",
+      "body": "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"type\":\"email.delivered\",\"created_at\":\"2026-01-01T00:00:00Z\",\"data\":{\"message_id\":\"3f0c2f1e-5d1e-4c53-9b0a-1c7a2f6b9d11\",\"to\":\"ada@example.com\",\"from\":\"hello@acme.test\",\"subject\":\"Welcome\",\"campaign_id\":null,\"status\":\"delivered\",\"tags\":{}}}",
+      "header": "t=1767225600,v1=706a8bd1af171ef4d0accc216a30439a3f15144e603969788edcdc1385b77b77,v1=fd699df2789a6c66bf48dd0376086064202be2116fe91873de14bfdc10cba232",
+      "now": 1767225610,
+      "valid": true
+    },
+    {
+      "name": "valid_rotation_two_v1_second_stale",
+      "body": "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"type\":\"email.delivered\",\"created_at\":\"2026-01-01T00:00:00Z\",\"data\":{\"message_id\":\"3f0c2f1e-5d1e-4c53-9b0a-1c7a2f6b9d11\",\"to\":\"ada@example.com\",\"from\":\"hello@acme.test\",\"subject\":\"Welcome\",\"campaign_id\":null,\"status\":\"delivered\",\"tags\":{}}}",
+      "header": "t=1767225600,v1=fd699df2789a6c66bf48dd0376086064202be2116fe91873de14bfdc10cba232,v1=706a8bd1af171ef4d0accc216a30439a3f15144e603969788edcdc1385b77b77",
+      "now": 1767225610,
+      "valid": true
+    },
+    {
+      "name": "valid_at_tolerance_edge",
+      "body": "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"type\":\"email.delivered\",\"created_at\":\"2026-01-01T00:00:00Z\",\"data\":{\"message_id\":\"3f0c2f1e-5d1e-4c53-9b0a-1c7a2f6b9d11\",\"to\":\"ada@example.com\",\"from\":\"hello@acme.test\",\"subject\":\"Welcome\",\"campaign_id\":null,\"status\":\"delivered\",\"tags\":{}}}",
+      "header": "t=1767225600,v1=fd699df2789a6c66bf48dd0376086064202be2116fe91873de14bfdc10cba232",
+      "now": 1767225900,
+      "valid": true
+    },
+    {
+      "name": "valid_with_spaces_after_commas",
+      "body": "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"type\":\"email.delivered\",\"created_at\":\"2026-01-01T00:00:00Z\",\"data\":{\"message_id\":\"3f0c2f1e-5d1e-4c53-9b0a-1c7a2f6b9d11\",\"to\":\"ada@example.com\",\"from\":\"hello@acme.test\",\"subject\":\"Welcome\",\"campaign_id\":null,\"status\":\"delivered\",\"tags\":{}}}",
+      "header": "t=1767225600, v1=fd699df2789a6c66bf48dd0376086064202be2116fe91873de14bfdc10cba232",
+      "now": 1767225610,
+      "valid": true
+    },
+    {
+      "name": "invalid_wrong_secret",
+      "body": "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"type\":\"email.delivered\",\"created_at\":\"2026-01-01T00:00:00Z\",\"data\":{\"message_id\":\"3f0c2f1e-5d1e-4c53-9b0a-1c7a2f6b9d11\",\"to\":\"ada@example.com\",\"from\":\"hello@acme.test\",\"subject\":\"Welcome\",\"campaign_id\":null,\"status\":\"delivered\",\"tags\":{}}}",
+      "header": "t=1767225600,v1=706a8bd1af171ef4d0accc216a30439a3f15144e603969788edcdc1385b77b77",
+      "now": 1767225610,
+      "valid": false
+    },
+    {
+      "name": "invalid_tampered_body",
+      "body": "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"type\":\"email.delivered\",\"created_at\":\"2026-01-01T00:00:00Z\",\"data\":{\"message_id\":\"3f0c2f1e-5d1e-4c53-9b0a-1c7a2f6b9d11\",\"to\":\"eve@example.com\",\"from\":\"hello@acme.test\",\"subject\":\"Welcome\",\"campaign_id\":null,\"status\":\"delivered\",\"tags\":{}}}",
+      "header": "t=1767225600,v1=fd699df2789a6c66bf48dd0376086064202be2116fe91873de14bfdc10cba232",
+      "now": 1767225610,
+      "valid": false
+    },
+    {
+      "name": "invalid_reserialized_body",
+      "body": "{\"id\": \"evt_0123456789abcdef0123456789abcdef\", \"type\": \"email.delivered\", \"created_at\": \"2026-01-01T00:00:00Z\", \"data\": {\"message_id\": \"3f0c2f1e-5d1e-4c53-9b0a-1c7a2f6b9d11\", \"to\": \"ada@example.com\", \"from\": \"hello@acme.test\", \"subject\": \"Welcome\", \"campaign_id\": null, \"status\": \"delivered\", \"tags\": {}}}",
+      "header": "t=1767225600,v1=fd699df2789a6c66bf48dd0376086064202be2116fe91873de14bfdc10cba232",
+      "now": 1767225610,
+      "valid": false
+    },
+    {
+      "name": "invalid_timestamp_too_old",
+      "body": "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"type\":\"email.delivered\",\"created_at\":\"2026-01-01T00:00:00Z\",\"data\":{\"message_id\":\"3f0c2f1e-5d1e-4c53-9b0a-1c7a2f6b9d11\",\"to\":\"ada@example.com\",\"from\":\"hello@acme.test\",\"subject\":\"Welcome\",\"campaign_id\":null,\"status\":\"delivered\",\"tags\":{}}}",
+      "header": "t=1767225299,v1=ee6e216f570c7a856a31f75f6e6a884e5e15f53c75991cdf3701f351961c0109",
+      "now": 1767225600,
+      "valid": false
+    },
+    {
+      "name": "invalid_timestamp_in_future",
+      "body": "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"type\":\"email.delivered\",\"created_at\":\"2026-01-01T00:00:00Z\",\"data\":{\"message_id\":\"3f0c2f1e-5d1e-4c53-9b0a-1c7a2f6b9d11\",\"to\":\"ada@example.com\",\"from\":\"hello@acme.test\",\"subject\":\"Welcome\",\"campaign_id\":null,\"status\":\"delivered\",\"tags\":{}}}",
+      "header": "t=1767225901,v1=b12e46ad248a3a5624c51d43d314d4544c827a679ff7a15ffef729b95403e4ba",
+      "now": 1767225600,
+      "valid": false
+    },
+    {
+      "name": "invalid_timestamp_not_signed",
+      "body": "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"type\":\"email.delivered\",\"created_at\":\"2026-01-01T00:00:00Z\",\"data\":{\"message_id\":\"3f0c2f1e-5d1e-4c53-9b0a-1c7a2f6b9d11\",\"to\":\"ada@example.com\",\"from\":\"hello@acme.test\",\"subject\":\"Welcome\",\"campaign_id\":null,\"status\":\"delivered\",\"tags\":{}}}",
+      "header": "t=1767225605,v1=fd699df2789a6c66bf48dd0376086064202be2116fe91873de14bfdc10cba232",
+      "now": 1767225610,
+      "valid": false
+    },
+    {
+      "name": "invalid_missing_v1",
+      "body": "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"type\":\"email.delivered\",\"created_at\":\"2026-01-01T00:00:00Z\",\"data\":{\"message_id\":\"3f0c2f1e-5d1e-4c53-9b0a-1c7a2f6b9d11\",\"to\":\"ada@example.com\",\"from\":\"hello@acme.test\",\"subject\":\"Welcome\",\"campaign_id\":null,\"status\":\"delivered\",\"tags\":{}}}",
+      "header": "t=1767225600",
+      "now": 1767225610,
+      "valid": false
+    },
+    {
+      "name": "invalid_missing_timestamp",
+      "body": "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"type\":\"email.delivered\",\"created_at\":\"2026-01-01T00:00:00Z\",\"data\":{\"message_id\":\"3f0c2f1e-5d1e-4c53-9b0a-1c7a2f6b9d11\",\"to\":\"ada@example.com\",\"from\":\"hello@acme.test\",\"subject\":\"Welcome\",\"campaign_id\":null,\"status\":\"delivered\",\"tags\":{}}}",
+      "header": "v1=fd699df2789a6c66bf48dd0376086064202be2116fe91873de14bfdc10cba232",
+      "now": 1767225610,
+      "valid": false
+    },
+    {
+      "name": "invalid_garbage_header",
+      "body": "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"type\":\"email.delivered\",\"created_at\":\"2026-01-01T00:00:00Z\",\"data\":{\"message_id\":\"3f0c2f1e-5d1e-4c53-9b0a-1c7a2f6b9d11\",\"to\":\"ada@example.com\",\"from\":\"hello@acme.test\",\"subject\":\"Welcome\",\"campaign_id\":null,\"status\":\"delivered\",\"tags\":{}}}",
+      "header": "nonsense",
+      "now": 1767225610,
+      "valid": false
+    },
+    {
+      "name": "invalid_wrong_scheme_v0",
+      "body": "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"type\":\"email.delivered\",\"created_at\":\"2026-01-01T00:00:00Z\",\"data\":{\"message_id\":\"3f0c2f1e-5d1e-4c53-9b0a-1c7a2f6b9d11\",\"to\":\"ada@example.com\",\"from\":\"hello@acme.test\",\"subject\":\"Welcome\",\"campaign_id\":null,\"status\":\"delivered\",\"tags\":{}}}",
+      "header": "t=1767225600,v0=fd699df2789a6c66bf48dd0376086064202be2116fe91873de14bfdc10cba232",
+      "now": 1767225610,
+      "valid": false
+    },
+    {
+      "name": "invalid_truncated_signature",
+      "body": "{\"id\":\"evt_0123456789abcdef0123456789abcdef\",\"type\":\"email.delivered\",\"created_at\":\"2026-01-01T00:00:00Z\",\"data\":{\"message_id\":\"3f0c2f1e-5d1e-4c53-9b0a-1c7a2f6b9d11\",\"to\":\"ada@example.com\",\"from\":\"hello@acme.test\",\"subject\":\"Welcome\",\"campaign_id\":null,\"status\":\"delivered\",\"tags\":{}}}",
+      "header": "t=1767225600,v1=fd699df2789a6c66bf48dd0376086064202be2116fe91873de14bfdc10cba2",
+      "now": 1767225610,
+      "valid": false
+    }
+  ]
+}
