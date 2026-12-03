@@ -349,6 +349,14 @@ export interface Webhook {
   enabled?: boolean;
   /** Only returned when the endpoint is created or its secret is rotated. */
   secret?: string;
+  /** Masked secret shown everywhere else, e.g. "whsec_…abcd". */
+  secret_hint?: string;
+  last_delivery?: {
+    status: "pending" | "succeeded" | "failed";
+    event_type: string;
+    status_code: number | null;
+    created_at: string;
+  } | null;
   created_at?: string;
   updated_at?: string;
   [extra: string]: unknown;
@@ -356,14 +364,24 @@ export interface Webhook {
 
 export interface WebhookParams {
   url: string;
-  /** Event types to subscribe to. */
-  events: string[];
+  /** Event types to subscribe to. Empty or omitted = every event. */
+  events?: string[];
   description?: string;
   enabled?: boolean;
 }
 
 export interface WebhookDelivery {
   id: string;
+  event_id: string;
+  event_type: string;
+  status: "pending" | "succeeded" | "failed";
+  attempts: number;
+  last_status_code: number | null;
+  last_error: string;
+  next_attempt_at: string | null;
+  delivered_at: string | null;
+  created_at: string;
+  payload: WebhookEvent;
   [extra: string]: unknown;
 }
 
@@ -374,7 +392,8 @@ export interface EmailEventData {
   subject: string;
   campaign_id: string | null;
   status: string;
-  tags: Record<string, string>;
+  /** Tags sent as a list are reported as { tag: true }. */
+  tags: Record<string, string | boolean>;
   bounce?: { type: string; reason: string };
   click?: { url: string; user_agent: string; ip: string };
   open?: { user_agent: string; ip: string };

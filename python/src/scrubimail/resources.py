@@ -308,12 +308,16 @@ class Webhooks(_Resource):
         self,
         *,
         url: str,
-        events: Sequence[str],
+        events: Optional[Sequence[str]] = None,
         description: Optional[str] = None,
         enabled: Optional[bool] = None,
     ) -> Json:
-        """The response includes the signing ``secret``. It is shown once: store it."""
-        body = _body(url=url, events=list(events), description=description, enabled=enabled)
+        """The response includes the signing ``secret``. It is shown once: store it.
+
+        ``events`` empty or omitted subscribes the endpoint to every event."""
+        body = _body(
+            url=url, events=list(events) if events is not None else None, description=description, enabled=enabled
+        )
         return self._http.request("POST", "/send/webhooks/", body=body)  # type: ignore[no-any-return]
 
     def get(self, webhook_id: str) -> Json:
