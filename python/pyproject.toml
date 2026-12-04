@@ -25,7 +25,8 @@ dependencies = ["httpx>=0.24,<1"]
 
 [project.urls]
 Homepage = "https://scrubimail.com/docs/sdks"
-Source = "https://github.com/Ellis-Ayikwei/scrubimail/tree/main/sdks/python"
+Source = "https://github.com/Scrubimail/scrubimail-sdks/tree/main/python"
+Issues = "https://github.com/Scrubimail/scrubimail-sdks/issues"
 
 [project.optional-dependencies]
 dev = ["pytest>=7", "mypy>=1.8"]

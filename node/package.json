@@ -5,10 +5,13 @@
   "license": "MIT",
   "author": "ScrubiMail",
   "homepage": "https://scrubimail.com/docs/sdks",
+  "bugs": {
+    "url": "https://github.com/Scrubimail/scrubimail-sdks/issues"
+  },
   "repository": {
     "type": "git",
-    "url": "https://github.com/Ellis-Ayikwei/scrubimail",
-    "directory": "sdks/node"
+    "url": "https://github.com/Scrubimail/scrubimail-sdks",
+    "directory": "node"
   },
   "keywords": ["email", "email-validation", "email-verification", "transactional-email", "smtp", "scrubimail"],
   "type": "module",
