@@ -8,6 +8,25 @@ This is a new package (0.1.0). The API it wraps is stable, but expect small chan
 npm install scrubimail
 ```
 
+## Before you start
+
+You need three things from your ScrubiMail account. Validation only needs the first.
+
+1. **An API key.** Sign in at [app.scrubimail.com](https://app.scrubimail.com), open **API Keys** and create a key. The full key is shown **once**: copy it straight away, because ScrubiMail only stores a hash of it. You can limit a key to certain scopes (for example `send` and `history` only); a key with no scopes selected can call everything.
+2. **A verified sending domain** (for sending only). Go to **Send Email → Domains**, add your domain, publish the DNS records it shows (SPF, DKIM and DMARC), and click **Verify**. The [sending setup guide](https://scrubimail.com/docs/sending-setup) walks through it.
+3. **The domain's ID.** It's shown on the domain's card under **Send Email → Domains**, and you pass it as `sending_domain_id` when you send. You can also look it up with the SDK: `await scrubimail.domains.list()`.
+
+Keep the key out of your code. Put it in an environment variable, for example in a `.env` file that is not committed:
+
+```sh
+SCRUBIMAIL_API_KEY=your_api_key_here
+SCRUBIMAIL_DOMAIN_ID=your_domain_id_here   # optional: only your own code reads this
+```
+
+Then `new ScrubiMail()` picks it up automatically, or pass it yourself with `new ScrubiMail(process.env.SCRUBIMAIL_API_KEY)`. Node does not read `.env` files on its own: use `node --env-file=.env app.js` (Node 20.6+), `dotenv`, or your framework's env support (Next.js, Remix and others load `.env` for you).
+
+Use the SDK on your server only. Anyone who sees your API key can send email as you, so never put it in browser or mobile app code.
+
 ## Quickstart
 
 ```ts
